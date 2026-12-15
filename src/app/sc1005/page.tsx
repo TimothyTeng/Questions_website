@@ -31,6 +31,12 @@ export default function Sc1005Home() {
             questions with rubrics.
           </p>
         </Link>
+        <Link href="/sc1005/code" className="card" style={{ color: "inherit" }}>
+          <h2>⌨️ Verilog coding</h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            Write counters, FSMs and MUX/comparator designs in a code editor, compile them with error messages, and run them against hidden testbenches, or drive the inputs and clock yourself.
+          </p>
+        </Link>
       </div>
       <Dashboard />
     </div>

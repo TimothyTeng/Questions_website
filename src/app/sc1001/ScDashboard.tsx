@@ -33,7 +33,7 @@ export function ScDashboard() {
         <button
           className="btn sm"
           onClick={() => {
-            if (confirm("Reset all SC1001 progress in this browser?")) {
+            if (confirm("Reset all SC1001 progress? If you are signed in, it is also cleared from your account.")) {
               resetScProgress();
               resetProblemStats();
             }

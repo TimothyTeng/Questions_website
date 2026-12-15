@@ -1,17 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { pushEntries, pushReset, registerStore } from "@/lib/sync/client";
+import type { Progress } from "@/lib/sync/keys";
 
-// Per-question attempt history kept in localStorage (this browser only).
+// Per-question attempt history kept in localStorage; mirrored to the signed-in account (see lib/sync).
 
-export interface QStat {
-  attempts: number;
-  correct: number;
-  /** Was the most recent attempt correct? */
-  last: boolean;
-  ts: number;
-}
-export type Progress = Record<string, QStat>;
+export type { Progress, QStat } from "@/lib/sync/keys";
 
 const listeners = new Set<() => void>();
 const EMPTY: Progress = {};
@@ -30,6 +25,11 @@ export function makeProgressStore(key: string) {
     return snapshot;
   }
 
+  registerStore(key, () => {
+    snapshot = null;
+    listeners.forEach((l) => l());
+  });
+
   function write(p: Progress) {
     snapshot = p;
     try {
@@ -44,14 +44,17 @@ export function makeProgressStore(key: string) {
     recordAnswers(results: { id: string; correct: boolean }[]) {
       const p = { ...read() };
       const now = Date.now();
+      const changed: Progress = {};
       for (const r of results) {
         const s = p[r.id] ?? { attempts: 0, correct: 0, last: false, ts: 0 };
-        p[r.id] = { attempts: s.attempts + 1, correct: s.correct + (r.correct ? 1 : 0), last: r.correct, ts: now };
+        p[r.id] = changed[r.id] = { attempts: s.attempts + 1, correct: s.correct + (r.correct ? 1 : 0), last: r.correct, ts: now };
       }
       write(p);
+      pushEntries(key, changed);
     },
     resetProgress() {
       write({});
+      pushReset(key);
     },
     useProgress(): Progress {
       return useSyncExternalStore(
@@ -67,6 +70,24 @@ export function makeProgressStore(key: string) {
 }
 
 export const { recordAnswers, resetProgress, useProgress } = makeProgressStore("la-ca2-progress-v1");
+
+/** How many of the given flags are set; re-renders when any flag changes. */
+export function useFlagCount(keys: string[]): number {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => {
+      try {
+        return keys.reduce((n, key) => n + (localStorage.getItem(`la-ca2-flag:${key}`) === "1" ? 1 : 0), 0);
+      } catch {
+        return 0;
+      }
+    },
+    () => 0,
+  );
+}
 
 /** Small per-viewer flags (e.g. lesson sections marked as understood). */
 export function useFlag(key: string): [boolean, (v: boolean) => void] {

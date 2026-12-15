@@ -1,3 +1,5 @@
+import type { Requires, TestCase } from "./verilog/testbench";
+
 // SC1005 Digital Logic content types.
 //
 // Text fields (prompt, solution, options, lesson text) use the markup rendered by components/sc1005/Text.tsx:
@@ -221,4 +223,33 @@ export interface Lesson {
   sections: LessonSection[];
   /** "If you see X, do Y" exam playbook lines. */
   playbook: string[];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Verilog coding problems (an IDE page with a simulator and hidden testbenches)
+
+export interface VerilogProblem {
+  slug: string;
+  title: string;
+  topic: TopicId;
+  difficulty: Difficulty;
+  /** The PYP / tutorial question this is based on. */
+  source: string;
+  statement: string;
+  figures?: Figure[];
+  /** Name of the module the student writes. */
+  top: string;
+  /** Clock input pulsed by `tick` steps. */
+  clock?: string;
+  /** Modules the question provides (shown by their headers; bodies are hidden). */
+  provided?: string;
+  starter: string;
+  /** Model answer: tests compare the student's outputs with this design's. */
+  reference: string;
+  /** Shown with the model answer. */
+  explanation?: string;
+  tests: TestCase[];
+  requires?: Requires;
+  /** How to show each port's values in result tables (default: binary up to 6 bits, else decimal). */
+  radix?: Record<string, "b" | "d" | "h">;
 }

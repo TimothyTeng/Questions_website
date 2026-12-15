@@ -7,6 +7,8 @@ import type { RunResult } from "@/lib/sc1001/harness";
 import { normalizeOutput, verdictOf, VERDICT_LABEL, type Verdict } from "@/lib/sc1001/judge";
 import { preloadPython, runPython, usePyStatus } from "@/lib/sc1001/python";
 import { loadDraft, recordSubmission, saveDraft, usePref } from "@/lib/sc1001/store";
+import { codeReport, useAttemptSync } from "@/lib/sync/attempts";
+import { useViewContext } from "@/lib/sync/view";
 import type { CodingProblem } from "@/lib/sc1001/types";
 import { AiBar, useAi } from "./AiBar";
 import { Md } from "./Md";
@@ -75,6 +77,14 @@ export function CodingWorkspace({
   const wrap = useRef<HTMLDivElement>(null);
   const limit = p.timeLimitMs ?? 3000;
   const busy = out.kind === "running";
+  const practice = mode === "practice";
+  const runSummary = out.kind === "run" || out.kind === "submit" ? lastRunText(out) : null;
+  useViewContext(practice ? { mode: "code", slug: p.slug, attemptId: `sc1001-code-${p.slug}` } : null);
+  useAttemptSync(
+    practice
+      ? codeReport("sc1001", p.slug, p.title, code, p.starter, runSummary ? { summary: runSummary, ...(out.kind === "submit" ? { passed: out.passed, total: out.cases.length } : {}) } : null)
+      : null,
+  );
 
   useEffect(() => {
     preloadPython().catch(() => {});

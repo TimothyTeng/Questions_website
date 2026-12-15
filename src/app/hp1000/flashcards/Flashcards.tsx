@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ALL_CARDS, type TCard } from "@/data/hp1000";
 import { termMatches } from "@/lib/hp1000/grading";
 import { recordCards, useCardProgress } from "@/lib/hp1000/store";
+import { useViewContext } from "@/lib/sync/view";
 import { PARTS, TOPICS, topicById } from "@/lib/hp1000/topics";
 import type { TopicId } from "@/lib/hp1000/types";
 
@@ -61,6 +62,7 @@ function Flashcards({ initialTopic }: { initialTopic?: TopicId }) {
   };
 
   const card = deck[pos];
+  useViewContext({ mode: "flashcards", phase, topics, pool, cardId: phase === "deck" ? (card?.id ?? null) : null, flipped });
   const firstPass = card ? !got.has(card.id) && !missedIds.has(card.id) : false;
   const guessOk = card ? termMatches(guess, card.answer) : false;
 

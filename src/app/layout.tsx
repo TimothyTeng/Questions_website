@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import { Suspense } from "react";
 import { Nav } from "@/components/Nav";
+import { SyncManager, ViewTracker } from "@/components/SyncManager";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Nav />
         {children}
+        <SyncManager />
+        <Suspense>
+          <ViewTracker />
+        </Suspense>
       </body>
     </html>
   );

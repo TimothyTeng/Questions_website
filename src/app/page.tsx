@@ -43,13 +43,20 @@ const COURSES = [
     blurb: "All 11 lecture notes as notes with function graphs, method flashcards for every question type, MCQ quizzes marked every 5, and past-paper-format questions with rubrics and Gemini marking, downloadable as Word.",
     color: "var(--t-eig)",
   },
+  {
+    href: "/leetcode",
+    code: "LeetCode",
+    title: "Patterns for Medium & Hard Problems",
+    blurb: "25 topics from two pointers to segment trees, each with step-through algorithm visuals on your own inputs, Python templates, a pattern finder and 440+ problems to tick off.",
+    color: "var(--t-dft)",
+  },
 ];
 
 export default function Home() {
   return (
     <div className="page">
       <h1>Course prep</h1>
-      <p className="lead">Pick a course. Progress is saved in this browser.</p>
+      <p className="lead">Pick a course. Progress is saved in this browser — sign in to keep it across devices.</p>
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
         {COURSES.map((c) => (
           <Link key={c.href} href={c.href} className="card" style={{ color: "inherit", borderTop: `4px solid ${c.color}` }}>

@@ -28,7 +28,7 @@ export function LaDashboard() {
           {totalMastered} mastered · {totalSeen} attempted · {bank.length - totalSeen} unseen
         </span>
         {totalSeen > 0 && (
-          <button className="btn small" onClick={() => confirm("Reset all progress on this device?") && resetProgress()}>
+          <button className="btn small" onClick={() => confirm("Reset all progress? If you are signed in, it is also cleared from your account.") && resetProgress()}>
             Reset
           </button>
         )}
@@ -68,7 +68,7 @@ export function LaDashboard() {
           You have <strong>{totalWrong}</strong> question{totalWrong === 1 ? "" : "s"} whose last attempt was wrong — in Practice choose <em>Pool: Got wrong</em> to redo them.
         </p>
       )}
-      <p className="small muted" style={{ marginBottom: 0 }}>Progress is saved in this browser only.</p>
+      <p className="small muted" style={{ marginBottom: 0 }}>Progress is saved in this browser, and to your account when signed in.</p>
     </section>
   );
 }

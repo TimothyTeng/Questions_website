@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { QuestionCard } from "@/components/QuestionCard";
 import { getBank } from "@/lib/bank";
 import { recordAnswers, useProgress } from "@/lib/progress";
+import { useViewContext } from "@/lib/sync/view";
+import { newAttemptId, sessionReport, useAttemptSync } from "@/lib/sync/attempts";
 import { HALVES, TOPICS } from "@/lib/topics";
 import type { Question, TopicId } from "@/lib/types";
 
@@ -61,6 +63,7 @@ export function Practice({ initialTopic }: { initialTopic?: TopicId }) {
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [start, setStart] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [run, setRun] = useState<{ id: string; startedAt: number } | null>(null);
   const [t0, setT0] = useState(0);
   const [elapsed, setElapsed] = useState(0);
 
@@ -98,6 +101,7 @@ export function Practice({ initialTopic }: { initialTopic?: TopicId }) {
     setT0(Date.now());
     setElapsed(0);
     setPhase("quiz");
+    setRun({ id: newAttemptId("sc1004", "practice"), startedAt: Date.now() });
     window.scrollTo({ top: 0 });
   };
 
@@ -117,6 +121,30 @@ export function Practice({ initialTopic }: { initialTopic?: TopicId }) {
   const size = s.batch === 0 ? qs.length : s.batch;
   const current = qs.slice(start, start + size);
   const answeredInBatch = current.filter((_, i) => picks[start + i] !== undefined).length;
+  const wrongCount = useMemo(() => bank.filter((q) => progress[q.id] && !progress[q.id].last).length, [bank, progress]);
+  useAttemptSync(
+    run && phase !== "setup"
+      ? sessionReport({
+          course: "sc1004",
+          kind: "practice",
+          run,
+          title: "SC1004 practice",
+          ids: qs.map((q) => q.id),
+          resp: picks,
+          checked: [...Array(start).keys(), ...(revealed ? [...Array(Math.min(size, qs.length - start)).keys()].map((k) => start + k) : [])],
+          done: phase === "done",
+        })
+      : null,
+  );
+  useViewContext({
+    attemptId: phase !== "setup" ? (run?.id ?? null) : null,
+    mode: "practice",
+    phase,
+    topics: s.topics,
+    pool: s.pool,
+    questionIds: phase === "quiz" ? current.map((q) => q.id) : [],
+    revealed: phase === "quiz" && revealed,
+  });
 
   const check = () => {
     recordAnswers(current.map((q, i) => ({ id: q.id, correct: picks[start + i] === q.answer })));
@@ -245,7 +273,7 @@ export function Practice({ initialTopic }: { initialTopic?: TopicId }) {
               <div className="row">
                 {(["all", "unseen", "wrong"] as Pool[]).map((k) => (
                   <button key={k} className={`chip ${s.pool === k ? "on" : ""}`} onClick={() => setS((p) => ({ ...p, pool: k }))}>
-                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : "Got wrong"}
+                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : `Got wrong${wrongCount ? ` (${wrongCount})` : ""}`}
                   </button>
                 ))}
               </div>

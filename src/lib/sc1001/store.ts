@@ -2,16 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import { makeProgressStore } from "@/lib/progress";
+import { pushProblem, pushProblemsReset, registerStore } from "@/lib/sync/client";
+import { PROBLEMS_KEY, type ProblemStat } from "@/lib/sync/keys";
 
 // SC1001 per-browser state: question attempts, code drafts and best scores per coding problem.
 
 export const { recordAnswers: recordScAnswers, resetProgress: resetScProgress, useProgress: useScProgress } = makeProgressStore("sc1001-progress-v1");
 
-export interface ProblemStat {
-  best: number;
-  total: number;
-  ts: number;
-}
+export type { ProblemStat } from "@/lib/sync/keys";
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -39,8 +37,12 @@ function set(key: string, value: string | null) {
 export const loadDraft = (slug: string): string | null => get(`sc1001-code:${slug}`);
 export const saveDraft = (slug: string, code: string | null) => set(`sc1001-code:${slug}`, code);
 
-const STATS_KEY = "sc1001-problems-v1";
+const STATS_KEY = PROBLEMS_KEY;
 let statsSnap: Record<string, ProblemStat> | null = null;
+registerStore(STATS_KEY, () => {
+  statsSnap = null;
+  notify();
+});
 const EMPTY: Record<string, ProblemStat> = {};
 
 function readStats(): Record<string, ProblemStat> {
@@ -56,16 +58,19 @@ function readStats(): Record<string, ProblemStat> {
 export function recordSubmission(slug: string, passed: number, total: number) {
   const all = { ...readStats() };
   const prev = all[slug];
-  if (!prev || passed >= prev.best) all[slug] = { best: passed, total, ts: Date.now() };
+  if (prev && passed < prev.best) return;
+  all[slug] = { best: passed, total, ts: Date.now() };
   statsSnap = all;
   set(STATS_KEY, JSON.stringify(all));
   notify();
+  pushProblem({ [slug]: all[slug] });
 }
 
 export function resetProblemStats() {
   statsSnap = {};
   set(STATS_KEY, null);
   notify();
+  pushProblemsReset();
 }
 
 export const useProblemStats = () => useSyncExternalStore(subscribe, readStats, () => EMPTY);

@@ -7,6 +7,9 @@ import { ScQuestionCard } from "@/components/sc1001/ScQuestionCard";
 import { getProblems, getScBank } from "@/lib/sc1001/bank";
 import { answered, isCorrect, scoreOf, type OpenMark, type Response } from "@/lib/sc1001/grading";
 import { recordScAnswers } from "@/lib/sc1001/store";
+import { useViewContext } from "@/lib/sync/view";
+import { useAttemptSync } from "@/lib/sync/attempts";
+import type { AttemptReport } from "@/lib/sync/keys";
 import { SC_TOPICS } from "@/lib/sc1001/topics";
 import type { CodingProblem, ScQuestion, ScTopicId } from "@/lib/sc1001/types";
 import { fmtTime, shuffle } from "@/lib/sc1001/util";
@@ -64,8 +67,37 @@ function useAttempt() {
   );
 }
 
+const attemptId = (a: Attempt) => `sc1001-mock-${a.startedAt}`;
+
+function toReport(a: Attempt): AttemptReport {
+  return {
+    id: attemptId(a),
+    course: "sc1001",
+    kind: "mock",
+    title: "SC1001 mock test",
+    itemIds: [...a.questionIds, ...a.problemSlugs.map((s) => `code:${s}`)],
+    state: {
+      answers: a.responses,
+      marks: a.marks,
+      flags: a.flags,
+      code: a.code,
+      coding: a.coding,
+      durationMs: a.durationMs,
+    },
+    status: a.finishedAt ? "finished" : "in_progress",
+    startedAt: a.startedAt,
+    finishedAt: a.finishedAt ?? null,
+  };
+}
+
 export function Mock() {
   const attempt = useAttempt();
+  useAttemptSync(attempt ? toReport(attempt) : null);
+  useViewContext({
+    mode: "mock",
+    phase: !attempt ? "setup" : attempt.finishedAt ? "results" : "running",
+    attemptId: attempt ? attemptId(attempt) : null,
+  });
   if (!attempt) return <Builder />;
   if (!attempt.finishedAt) return <Runner a={attempt} />;
   return <Results a={attempt} />;
@@ -278,6 +310,12 @@ function Runner({ a }: { a: Attempt }) {
     if (left <= 0) finish(questions);
   }, [left, questions]);
 
+  useViewContext({
+    mode: "mock",
+    kind: cur.kind,
+    index: cur.i,
+    itemId: cur.kind === "q" ? (questions[cur.i]?.id ?? null) : (problems[cur.i]?.slug ?? null),
+  });
   const q = cur.kind === "q" ? questions[cur.i] : undefined;
   const p = cur.kind === "p" ? problems[cur.i] : undefined;
   const nAnswered = questions.filter((x) => answered(a.responses[x.id])).length;

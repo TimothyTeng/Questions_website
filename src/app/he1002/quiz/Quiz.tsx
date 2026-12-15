@@ -6,6 +6,8 @@ import { QuizCard } from "@/components/he1002/QuizCard";
 import { ALL_QUIZ, type TQuiz } from "@/data/he1002";
 import { answered, fmtScore, isCorrect, scoreOf, type Response } from "@/lib/he1002/grading";
 import { recordAnswers, useProgress } from "@/lib/he1002/store";
+import { useViewContext } from "@/lib/sync/view";
+import { newAttemptId, sessionReport, useAttemptSync } from "@/lib/sync/attempts";
 import { PARTS, TOPICS, topicById } from "@/lib/he1002/topics";
 import type { TopicId } from "@/lib/he1002/types";
 
@@ -42,6 +44,7 @@ function Quiz({ initialTopic }: { initialTopic?: TopicId }) {
   const [bi, setBi] = useState(0);
   const [resp, setResp] = useState<Record<number, Response>>({});
   const [revealed, setRevealed] = useState(false);
+  const [run, setRun] = useState<{ id: string; startedAt: number } | null>(null);
 
   const chosenTopics = useMemo(() => (topics.length ? topics : TOPICS.map((t) => t.id)), [topics]);
   const matching = useMemo(
@@ -74,6 +77,7 @@ function Quiz({ initialTopic }: { initialTopic?: TopicId }) {
     setResp({});
     setRevealed(false);
     setPhase("quiz");
+    setRun({ id: newAttemptId("he1002", "quiz"), startedAt: Date.now() });
     window.scrollTo({ top: 0 });
   };
 
@@ -91,6 +95,31 @@ function Quiz({ initialTopic }: { initialTopic?: TopicId }) {
   };
 
   const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
+
+  const wrongCount = useMemo(() => ALL_QUIZ.filter((q) => progress[q.id] && !progress[q.id].last).length, [progress]);
+  useAttemptSync(
+    run && phase !== "setup"
+      ? sessionReport({
+          course: "he1002",
+          kind: "quiz",
+          run,
+          title: "HE1002 topic quiz",
+          ids: qs.map((q) => q.id),
+          resp: resp,
+          checked: [...batches.slice(0, bi).flat(), ...(revealed ? (batches[bi] ?? []) : [])],
+          done: phase === "done",
+        })
+      : null,
+  );
+  useViewContext({
+    attemptId: phase !== "setup" ? (run?.id ?? null) : null,
+    mode: "quiz",
+    phase,
+    topics,
+    pool,
+    questionIds: phase === "quiz" ? (batches[bi] ?? []).map((i) => qs[i]?.id).filter(Boolean) : [],
+    revealed: phase === "quiz" && revealed,
+  });
 
   if (phase === "setup") {
     const total = chosenTopics.reduce((a, t) => {
@@ -163,7 +192,7 @@ function Quiz({ initialTopic }: { initialTopic?: TopicId }) {
               <div className="row">
                 {(["all", "unseen", "wrong"] as Pool[]).map((k) => (
                   <button key={k} className={`chip ${pool === k ? "on" : ""}`} onClick={() => setPool(k)}>
-                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : "Got wrong"}
+                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : `Got wrong${wrongCount ? ` (${wrongCount})` : ""}`}
                   </button>
                 ))}
               </div>

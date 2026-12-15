@@ -7,6 +7,8 @@ import { ALL_EXAM, type TExam } from "@/data/he1002";
 import { chatMarkingPrompt, copyText } from "@/lib/he1002/chatPrompt";
 import { downloadExamDoc, type AnswerPlacement } from "@/lib/he1002/docExport";
 import { clearAttempts, queuePosition, startQueue, useAttempts, usePref } from "@/lib/he1002/store";
+import { useViewContext } from "@/lib/sync/view";
+import { examSetReport, newAttemptId, useAttemptSync } from "@/lib/sync/attempts";
 import { PARTS, SECTIONS, TOPICS, topicById } from "@/lib/he1002/topics";
 import type { ExamSection, TopicId } from "@/lib/he1002/types";
 
@@ -78,6 +80,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
   const [phase, setPhase] = useState<"setup" | "set">("setup");
   const [qs, setQs] = useState<TExam[]>([]);
   const [setTitle, setSetTitle] = useState("");
+  const [setMeta, setSetMeta] = useState<{ id: string; startedAt: number } | null>(null);
   // Drafts only show once a set is open (never in the server-rendered setup screen), so reading storage here is safe.
   const [drafts, setDrafts] = useState<Record<string, string>>(() => {
     if (typeof window === "undefined") return {};
@@ -125,10 +128,12 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
 
   const topicLabel = () => (topics.length === 0 ? "All topics" : topics.length <= 2 ? topics.map((t) => topicById(t).name).join(" + ") : `${topics.length} topics`);
 
-  const open = (list: TExam[], title: string) => {
+  const open = (list: TExam[], title: string, saved?: { id: string; startedAt: number }) => {
+    const meta = saved ?? { id: newAttemptId("he1002", "exam"), startedAt: Date.now() };
     setQs(list);
     setSetTitle(title);
-    setSavedSet(JSON.stringify({ ids: list.map((q) => q.id), title }));
+    setSetMeta(meta);
+    setSavedSet(JSON.stringify({ ids: list.map((q) => q.id), title, attemptId: meta.id, startedAt: meta.startedAt }));
     setPhase("set");
     window.scrollTo({ top: 0 });
   };
@@ -145,9 +150,10 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
 
   const resume = (() => {
     try {
-      const s = JSON.parse(savedSet) as { ids: string[]; title: string };
+      const s = JSON.parse(savedSet) as { ids: string[]; title: string; attemptId?: string; startedAt?: number };
       const list = s.ids.map((id) => ALL_EXAM.find((q) => q.id === id)).filter((q): q is TExam => !!q);
-      return list.length ? { list, title: s.title } : null;
+      const meta = s.attemptId && s.startedAt ? { id: s.attemptId, startedAt: s.startedAt } : undefined;
+      return list.length ? { list, title: s.title, meta } : null;
     } catch {
       return null;
     }
@@ -173,6 +179,9 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
     </select>
   );
 
+  useViewContext({ mode: `exam-${mode}`, phase, topics, setTitle: phase === "set" ? setTitle : null, attemptId: phase === "set" ? (setMeta?.id ?? null) : null, questionIds: phase === "set" ? qs.map((q) => q.id) : [] });
+  useAttemptSync(phase === "set" && setMeta ? examSetReport("he1002", setMeta, setTitle, qs.map((q) => q.id), attempts, drafts) : null);
+
   if (phase === "setup") {
     const total = count ? Math.min(count, matching.length) : matching.length;
     return (
@@ -194,7 +203,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
               </div>
             </div>
             <span className="spacer" />
-            <button className="btn primary" onClick={() => open(resume.list, resume.title)}>
+            <button className="btn primary" onClick={() => open(resume.list, resume.title, resume.meta)}>
               Resume →
             </button>
           </div>

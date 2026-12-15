@@ -271,3 +271,263 @@ textarea.answer-input {
 .part-chip {
   font-size: 0.78rem;
 }
+
+/* ---- Verilog coding IDE ---- */
+.vide {
+  display: grid;
+  grid-template-columns: var(--split, 42%) 6px 1fr;
+  height: calc(100vh - 56px);
+  background: var(--bg);
+}
+.vide code {
+  font-family: var(--font-geist-mono), Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 4px;
+}
+.vide-problem {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+  padding: 16px 22px 40px;
+  background: var(--surface);
+}
+.vide-problem h4 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+.vide-divider {
+  cursor: col-resize;
+  background: var(--border);
+  touch-action: none;
+}
+.vide-divider:hover {
+  background: var(--accent);
+}
+.vide-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.vide-toolbar,
+.vide-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.vide-actions {
+  border-bottom: 0;
+  border-top: 1px solid var(--border);
+}
+.vide-editor {
+  flex: 1 1 55%;
+  min-height: 200px;
+}
+.vide-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.vide-tab {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 7px 10px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.vide-tab.on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.vide-console {
+  flex: 1 1 45%;
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.vide-console > * + * {
+  margin-top: 8px;
+}
+.console-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+}
+.console-box.bad {
+  border-color: var(--bad);
+}
+.console-box.warn {
+  border-color: var(--warn);
+}
+.diag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.diag-list li + li {
+  margin-top: 4px;
+}
+.diag-list .link-btn {
+  padding: 0 8px 0 0;
+}
+.diag-error,
+.diag-warn {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.diag-error {
+  color: var(--bad);
+}
+.diag-warn {
+  color: var(--warn);
+}
+.diag-error-box {
+  color: var(--bad);
+}
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.8rem;
+  padding: 0;
+  cursor: pointer;
+}
+.vpill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.vpill.ok {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.vpill.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.tc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.tc-table th,
+.tc-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tc-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.step-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.vide .step-wrap .sc5-table,
+.vide-problem .sc5-table {
+  margin-left: 0;
+  margin-right: 0;
+}
+.vide-actions .btn {
+  white-space: nowrap;
+}
+.vide-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-table {
+  font-family: var(--font-geist-mono), Consolas, monospace;
+  font-size: 0.8rem;
+}
+.step-table th {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+.step-table th.out-head {
+  background: var(--accent-soft);
+}
+.step-table th .sub {
+  font-weight: 400;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.step-table td.chg {
+  font-weight: 700;
+}
+.step-table td.out-cell {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.step-table td.cell-ok {
+  color: var(--good);
+}
+.step-table td.cell-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 700;
+}
+.play-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.play-input {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  width: 120px;
+}
+.play-input input {
+  padding: 4px 8px;
+}
+.plist {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plist td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.plist tr:hover td {
+  background: var(--surface-2);
+}
+
+@media (max-width: 860px) {
+  .vide {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .vide-divider {
+    display: none;
+  }
+  .vide-editor {
+    flex: none;
+    height: 60vh;
+  }
+  .vide-console {
+    flex: none;
+  }
+  .vide-hint {
+    display: none;
+  }
+}

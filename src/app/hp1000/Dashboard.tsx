@@ -36,7 +36,7 @@ export function Dashboard() {
           <button
             className="btn small"
             onClick={() => {
-              if (confirm("Reset all HP1000 question and flashcard progress on this device?")) {
+              if (confirm("Reset all HP1000 question and flashcard progress? If you are signed in, it is also cleared from your account.")) {
                 resetProgress();
                 resetCards();
               }
@@ -81,7 +81,7 @@ export function Dashboard() {
         </div>
       ))}
       <p className="small muted" style={{ marginBottom: 0 }}>
-        Progress is saved in this browser only.
+        Progress is saved in this browser, and to your account when signed in.
       </p>
     </section>
   );

@@ -6,6 +6,8 @@ import { ScQuestionCard } from "@/components/sc1001/ScQuestionCard";
 import { getScBank } from "@/lib/sc1001/bank";
 import { answered, isCorrect, scoreOf, type OpenMark, type Response } from "@/lib/sc1001/grading";
 import { recordScAnswers, useScProgress } from "@/lib/sc1001/store";
+import { useViewContext } from "@/lib/sync/view";
+import { newAttemptId, sessionReport, useAttemptSync } from "@/lib/sync/attempts";
 import { SC_TOPICS } from "@/lib/sc1001/topics";
 import type { Difficulty, ScKind, ScQuestion, ScTopicId } from "@/lib/sc1001/types";
 import { fmtTime, shuffle } from "@/lib/sc1001/util";
@@ -50,6 +52,7 @@ function ScPractice({ initialTopic }: { initialTopic?: ScTopicId }) {
   const [marks, setMarks] = useState<Record<number, OpenMark>>({});
   const [start, setStart] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [run, setRun] = useState<{ id: string; startedAt: number } | null>(null);
   const [t0, setT0] = useState(0);
   const [elapsed, setElapsed] = useState(0);
 
@@ -82,6 +85,7 @@ function ScPractice({ initialTopic }: { initialTopic?: ScTopicId }) {
     setT0(Date.now());
     setElapsed(0);
     setPhase("quiz");
+    setRun({ id: newAttemptId("sc1001", "practice"), startedAt: Date.now() });
     window.scrollTo({ top: 0 });
   };
 
@@ -97,6 +101,30 @@ function ScPractice({ initialTopic }: { initialTopic?: ScTopicId }) {
   const size = s.batch === 0 ? qs.length : s.batch;
   const current = qs.slice(start, start + size);
   const answeredInBatch = current.filter((_, i) => answered(resp[start + i])).length;
+  const wrongCount = useMemo(() => bank.filter((q) => progress[q.id] && !progress[q.id].last).length, [bank, progress]);
+  useAttemptSync(
+    run && phase !== "setup"
+      ? sessionReport({
+          course: "sc1001",
+          kind: "practice",
+          run,
+          title: "SC1001 practice",
+          ids: qs.map((q) => q.id),
+          resp: resp, marks: marks,
+          checked: [...Array(start).keys(), ...(revealed ? [...Array(Math.min(size, qs.length - start)).keys()].map((k) => start + k) : [])],
+          done: phase === "done",
+        })
+      : null,
+  );
+  useViewContext({
+    attemptId: phase !== "setup" ? (run?.id ?? null) : null,
+    mode: "practice",
+    phase,
+    topics: s.topics,
+    pool: s.pool,
+    questionIds: phase === "quiz" ? current.map((q) => q.id) : [],
+    revealed: phase === "quiz" && revealed,
+  });
 
   const check = () => {
     recordScAnswers(current.flatMap((q, i) => (q.kind === "open" ? [] : [{ id: q.id, correct: isCorrect(q, resp[start + i]) }])));
@@ -198,7 +226,7 @@ function ScPractice({ initialTopic }: { initialTopic?: ScTopicId }) {
               <div className="row">
                 {(["all", "unseen", "wrong"] as Pool[]).map((k) => (
                   <button key={k} className={`chip ${s.pool === k ? "on" : ""}`} onClick={() => setS((p) => ({ ...p, pool: k }))}>
-                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : "Got wrong"}
+                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : `Got wrong${wrongCount ? ` (${wrongCount})` : ""}`}
                   </button>
                 ))}
               </div>

@@ -7,6 +7,10 @@ import { getBank } from "@/lib/bank";
 import { recordAnswers } from "@/lib/progress";
 import { HALVES, TOPICS } from "@/lib/topics";
 import type { Question } from "@/lib/types";
+import { useViewContext } from "@/lib/sync/view";
+import { useAttemptSync } from "@/lib/sync/attempts";
+import { pushAttemptReport } from "@/lib/sync/client";
+import type { AttemptReport } from "@/lib/sync/keys";
 
 // A mock final in the format of the real paper: 20 five-option MCQs, 5 marks each, 2 hours.
 // The attempt lives in localStorage so a refresh (or closing the tab) doesn't lose it.
@@ -106,8 +110,36 @@ function pickSpread(bank: Question[], topicIds: string[], n: number, examFirst: 
   return taken.flat();
 }
 
+const attemptId = (a: Attempt) => `sc1004-mock-${a.startedAt}`;
+
+function toReport(a: Attempt, status?: AttemptReport["status"]): AttemptReport {
+  return {
+    id: attemptId(a),
+    course: "sc1004",
+    kind: "mock",
+    title: "SC1004 mock final",
+    itemIds: a.ids,
+    state: { answers: a.picks, flags: a.flags, durationMs: a.durationMs },
+    status: status ?? (a.finishedAt ? "finished" : "in_progress"),
+    startedAt: a.startedAt,
+    finishedAt: a.finishedAt ?? null,
+  };
+}
+
+function abandon() {
+  const a = readAttempt();
+  if (a) pushAttemptReport(toReport(a, "abandoned"));
+  writeAttempt(null);
+}
+
 export function Mock() {
   const attempt = useAttempt();
+  useAttemptSync(attempt ? toReport(attempt) : null);
+  useViewContext({
+    mode: "mock",
+    phase: !attempt ? "setup" : attempt.finishedAt ? "results" : "running",
+    attemptId: attempt ? attemptId(attempt) : null,
+  });
   if (!attempt) return <Builder />;
   if (!attempt.finishedAt) return <Runner a={attempt} />;
   return <Results a={attempt} />;
@@ -216,6 +248,7 @@ function Runner({ a }: { a: Attempt }) {
     if (left <= 0) finish(questions);
   }, [left, questions]);
 
+  useViewContext({ mode: "mock", questionIndex: i, questionId: questions[i]?.id ?? null, total: questions.length });
   const q = questions[i];
   if (!q) return null;
   const answered = questions.filter((x) => a.picks[x.id] !== undefined).length;
@@ -241,7 +274,7 @@ function Runner({ a }: { a: Attempt }) {
           </span>
         </div>
         <span className="spacer" />
-        <button className="btn" onClick={() => confirm("Abandon this mock? Your answers will be lost.") && writeAttempt(null)}>
+        <button className="btn" onClick={() => confirm("Abandon this mock? Your answers will be lost.") && abandon()}>
           Abandon
         </button>
         <button className="btn primary" onClick={submit}>

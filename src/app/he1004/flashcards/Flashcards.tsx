@@ -6,6 +6,7 @@ import { Rich } from "@/components/Rich";
 import { ALL_CARDS, ALL_FORMULAS } from "@/data/he1004";
 import { termMatches } from "@/lib/he1004/grading";
 import { recordCards, useCardProgress } from "@/lib/he1004/store";
+import { useViewContext } from "@/lib/sync/view";
 import { PARTS, TOPICS, topicById } from "@/lib/he1004/topics";
 import type { TopicId } from "@/lib/he1004/types";
 
@@ -98,6 +99,7 @@ function Flashcards({ initialTopic, initialDecks }: { initialTopic?: TopicId; in
   };
 
   const card = deck[pos];
+  useViewContext({ mode: "flashcards", phase, topics, pool, cardId: phase === "deck" ? (card?.id ?? null) : null, flipped });
   const firstPass = card ? !got.has(card.id) && !missedIds.has(card.id) : false;
   // Only short term answers are auto-checked; scenarios and formulas are self-rated against the back.
   const autoCheck = card?.deck === "concept";

@@ -10,17 +10,27 @@
     "check": "tsx --tsconfig tsconfig.json scripts/check-bank.ts",
     "check:sc1001": "tsx --tsconfig tsconfig.json scripts/check-sc1001.ts",
     "check:sc1005": "tsx --tsconfig tsconfig.json scripts/check-sc1005.ts",
+    "check:sc1005-code": "tsx --tsconfig tsconfig.json scripts/check-sc1005-code.ts",
     "check:hp1000": "tsx --tsconfig tsconfig.json scripts/check-hp1000.ts",
     "check:he1002": "tsx --tsconfig tsconfig.json scripts/check-he1002.ts",
-    "check:he1004": "tsx --tsconfig tsconfig.json scripts/check-he1004.ts"
+    "check:he1004": "tsx --tsconfig tsconfig.json scripts/check-he1004.ts",
+    "rag:ingest": "tsx --tsconfig tsconfig.json --conditions=react-server --env-file=.env.local scripts/rag-ingest.ts",
+    "check:mcp": "tsx --tsconfig tsconfig.json --conditions=react-server --env-file=.env.local scripts/check-mcp.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@monaco-editor/react": "^4.7.0",
+    "@neon/auth": "^0.8.2",
+    "@neon/oauth": "^0.3.0",
+    "@neondatabase/serverless": "^1.2.2",
     "katex": "^0.19.1",
     "mathjax-full": "^3.2.2",
     "next": "16.4.5",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",

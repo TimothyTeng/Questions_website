@@ -7,6 +7,8 @@ import { ALL_QUESTIONS, type TQuestion } from "@/data/hp1000";
 import { downloadDoc, type AnswerPlacement } from "@/lib/hp1000/docExport";
 import { answered, fmtScore, isCorrect, scoreOf, type Response, type WrittenMark } from "@/lib/hp1000/grading";
 import { recordAnswers, useProgress } from "@/lib/hp1000/store";
+import { useViewContext } from "@/lib/sync/view";
+import { newAttemptId, sessionReport, useAttemptSync } from "@/lib/sync/attempts";
 import { PARTS, TOPICS, topicById } from "@/lib/hp1000/topics";
 import type { Kind, TopicId } from "@/lib/hp1000/types";
 
@@ -50,6 +52,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
   const [resp, setResp] = useState<Record<number, Response>>({});
   const [marks, setMarks] = useState<Record<number, WrittenMark>>({});
   const [revealed, setRevealed] = useState(false);
+  const [run, setRun] = useState<{ id: string; startedAt: number } | null>(null);
 
   const chosenTopics = useMemo(() => (topics.length ? topics : TOPICS.map((t) => t.id)), [topics]);
   const matching = useMemo(
@@ -84,6 +87,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
     setMarks({});
     setRevealed(false);
     setPhase("quiz");
+    setRun({ id: newAttemptId("hp1000", "practice"), startedAt: Date.now() });
     window.scrollTo({ top: 0 });
   };
 
@@ -102,6 +106,31 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
     const names = topics.length === 0 ? "All topics" : topics.length <= 2 ? topics.map((t) => topicById(t).name).join(" + ") : `${topics.length} topics`;
     return `HP1000 practice - ${names}`;
   };
+
+  const wrongCount = useMemo(() => ALL_QUESTIONS.filter((q) => progress[q.id] && !progress[q.id].last).length, [progress]);
+  useAttemptSync(
+    run && phase !== "setup"
+      ? sessionReport({
+          course: "hp1000",
+          kind: "practice",
+          run,
+          title: "HP1000 practice questions",
+          ids: qs.map((q) => q.id),
+          resp: resp, marks: marks,
+          checked: [...batches.slice(0, bi).flat(), ...(revealed ? (batches[bi] ?? []) : [])],
+          done: phase === "done",
+        })
+      : null,
+  );
+  useViewContext({
+    attemptId: phase !== "setup" ? (run?.id ?? null) : null,
+    mode: "questions",
+    phase,
+    topics,
+    pool,
+    questionIds: phase === "quiz" ? (batches[bi] ?? []).map((i) => qs[i]?.id).filter(Boolean) : [],
+    revealed: phase === "quiz" && revealed,
+  });
 
   if (phase === "setup") {
     const total = chosenTopics.reduce((a, t) => {
@@ -170,7 +199,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
               <div className="row">
                 {(["all", "unseen", "wrong"] as Pool[]).map((k) => (
                   <button key={k} className={`chip ${pool === k ? "on" : ""}`} onClick={() => setPool(k)}>
-                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : "Got wrong"}
+                    {k === "all" ? "All" : k === "unseen" ? "Unseen" : `Got wrong${wrongCount ? ` (${wrongCount})` : ""}`}
                   </button>
                 ))}
               </div>

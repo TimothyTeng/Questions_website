@@ -28,7 +28,7 @@ export function Dashboard() {
           {totalMastered} mastered · {totalSeen} attempted · {bank.length - totalSeen} unseen
         </span>
         {totalSeen > 0 && (
-          <button className="btn small" onClick={() => confirm("Reset all SC1005 progress on this device?") && resetProgress()}>
+          <button className="btn small" onClick={() => confirm("Reset all SC1005 progress? If you are signed in, it is also cleared from your account.") && resetProgress()}>
             Reset
           </button>
         )}
@@ -71,7 +71,7 @@ export function Dashboard() {
         </p>
       )}
       <p className="small muted" style={{ marginBottom: 0 }}>
-        Progress is saved in this browser only.
+        Progress is saved in this browser, and to your account when signed in.
       </p>
     </section>
   );

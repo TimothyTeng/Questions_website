@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AccountMenu } from "./AccountMenu";
 
 const TABS = [
   { href: "/", label: "Home" },
@@ -11,6 +12,7 @@ const TABS = [
   { href: "/hp1000", label: "HP1000" },
   { href: "/he1002", label: "HE1002" },
   { href: "/he1004", label: "HE1004S" },
+  { href: "/leetcode", label: "LeetCode" },
 ];
 
 /** Each course's own pages, shown after the course tabs while inside that course. */
@@ -28,6 +30,7 @@ const SUBTABS: Record<string, { href: string; label: string }[]> = {
   "/sc1005": [
     { href: "/sc1005/learn", label: "Learn" },
     { href: "/sc1005/practice", label: "Practice" },
+    { href: "/sc1005/code", label: "Verilog coding" },
   ],
   "/hp1000": [
     { href: "/hp1000/learn", label: "Learn" },
@@ -47,6 +50,11 @@ const SUBTABS: Record<string, { href: string; label: string }[]> = {
     { href: "/he1004/quiz", label: "MCQ" },
     { href: "/he1004/formulas", label: "Formulas" },
     { href: "/he1004/questions", label: "Questions" },
+  ],
+  "/leetcode": [
+    { href: "/leetcode/learn", label: "Topics" },
+    { href: "/leetcode/patterns", label: "Pattern finder" },
+    { href: "/leetcode/problems", label: "Problem list" },
   ],
 };
 
@@ -77,6 +85,10 @@ export function Nav() {
           <Link href="/he1004" className="brand">
             HE1004S<span>·</span>Maths for Economists <small className="muted">Prep</small>
           </Link>
+        ) : course === "/leetcode" ? (
+          <Link href="/leetcode" className="brand">
+            LeetCode<span>·</span>Patterns <small className="muted">Prep</small>
+          </Link>
         ) : course === "/sc1004" ? (
           <Link href="/sc1004" className="brand">
             SC1004<span>·</span>Linear Algebra <small className="muted">Prep</small>
@@ -100,6 +112,7 @@ export function Nav() {
               </Link>
             ))}
         </nav>
+        <AccountMenu />
       </div>
     </header>
   );

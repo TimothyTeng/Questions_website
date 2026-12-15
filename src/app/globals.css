@@ -121,6 +121,54 @@ button {
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+}
+/* ---------- account ---------- */
+.account {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 70px;
+  justify-content: flex-end;
+}
+.account-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn.small-btn {
+  padding: 5px 12px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .account-name {
+    display: none;
+  }
+}
+.auth-card {
+  max-width: 440px;
+  margin: 24px auto 0;
+}
+.input {
+  font: inherit;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.auth-error {
+  color: var(--bad, #c0392b);
+  margin: 0 0 14px;
 }
 .tab {
   padding: 6px 14px;

@@ -7,6 +7,8 @@ import { ALL_EXAM, type TExam } from "@/data/he1004";
 import { chatMarkingPrompt, copyText } from "@/lib/he1004/chatPrompt";
 import { downloadExamDoc, type AnswerPlacement, type ExamGroup } from "@/lib/he1004/docExport";
 import { clearAttempts, queuePosition, startQueue, useAttempts, usePref } from "@/lib/he1004/store";
+import { useViewContext } from "@/lib/sync/view";
+import { examSetReport, newAttemptId, useAttemptSync } from "@/lib/sync/attempts";
 import { KINDS, PAPER, PARTS, TOPICS, topicById } from "@/lib/he1004/topics";
 import type { ExamKind, TopicId } from "@/lib/he1004/types";
 
@@ -92,6 +94,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
   const [phase, setPhase] = useState<"setup" | "set">("setup");
   const [groups, setGroups] = useState<ExamGroup[]>([]);
   const [setTitle, setSetTitle] = useState("");
+  const [setMeta, setSetMeta] = useState<{ id: string; startedAt: number } | null>(null);
   // Drafts only show once a set is open (never in the server-rendered setup screen), so reading storage here is safe.
   const [drafts, setDrafts] = useState<Record<string, string>>(() => {
     if (typeof window === "undefined") return {};
@@ -139,10 +142,14 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
 
   const topicLabel = () => (topics.length === 0 ? "All topics" : topics.length <= 2 ? topics.map((t) => topicById(t).name).join(" + ") : `${topics.length} topics`);
 
-  const open = (gs: ExamGroup[], title: string) => {
+  const open = (gs: ExamGroup[], title: string, saved?: { id: string; startedAt: number }) => {
+    const meta = saved ?? { id: newAttemptId("he1004", "exam"), startedAt: Date.now() };
     setGroups(gs);
     setSetTitle(title);
-    setSavedSet(JSON.stringify({ groups: gs.map((g) => ({ title: g.title, paper: g.paper, ids: g.qs.map((q) => q.id) })), title }));
+    setSetMeta(meta);
+    setSavedSet(
+      JSON.stringify({ groups: gs.map((g) => ({ title: g.title, paper: g.paper, ids: g.qs.map((q) => q.id) })), title, attemptId: meta.id, startedAt: meta.startedAt }),
+    );
     setPhase("set");
     window.scrollTo({ top: 0 });
   };
@@ -158,11 +165,12 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
 
   const resume = (() => {
     try {
-      const s = JSON.parse(savedSet) as { groups: { title: string; paper?: number; ids: string[] }[]; title: string };
+      const s = JSON.parse(savedSet) as { groups: { title: string; paper?: number; ids: string[] }[]; title: string; attemptId?: string; startedAt?: number };
+      const meta = s.attemptId && s.startedAt ? { id: s.attemptId, startedAt: s.startedAt } : undefined;
       const gs = s.groups
         .map((g) => ({ title: g.title, paper: g.paper, qs: g.ids.map((id) => ALL_EXAM.find((q) => q.id === id)).filter((q): q is TExam => !!q) }))
         .filter((g) => g.qs.length);
-      return gs.length ? { groups: gs, title: s.title } : null;
+      return gs.length ? { groups: gs, title: s.title, meta } : null;
     } catch {
       return null;
     }
@@ -190,6 +198,9 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
     </select>
   );
 
+  useViewContext({ mode: `exam-${mode}`, phase, topics, setTitle: phase === "set" ? setTitle : null, attemptId: phase === "set" ? (setMeta?.id ?? null) : null, questionIds: phase === "set" ? groups.flatMap((g) => g.qs.map((q) => q.id)) : [] });
+  useAttemptSync(phase === "set" && setMeta ? examSetReport("he1004", setMeta, setTitle, groups.flatMap((g) => g.qs.map((q) => q.id)), attempts, drafts) : null);
+
   if (phase === "setup") {
     const total = count ? Math.min(count, matching.length) : matching.length;
     return (
@@ -212,7 +223,7 @@ function Questions({ initialTopic }: { initialTopic?: TopicId }) {
               </div>
             </div>
             <span className="spacer" />
-            <button className="btn primary" onClick={() => open(resume.groups, resume.title)}>
+            <button className="btn primary" onClick={() => open(resume.groups, resume.title, resume.meta)}>
               Resume →
             </button>
           </div>
