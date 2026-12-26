@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { AccountMenu } from "./AccountMenu";
 
 const TABS = [
   { href: "/", label: "Home" },
   { href: "/sc1004", label: "Linear Algebra" },
   { href: "/sc1001", label: "SC1001" },
+  { href: "/sc1002", label: "SC1002" },
   { href: "/sc1005", label: "SC1005" },
   { href: "/hp1000", label: "HP1000" },
   { href: "/he1002", label: "HE1002" },
@@ -26,6 +28,10 @@ const SUBTABS: Record<string, { href: string; label: string }[]> = {
     { href: "/sc1001/practice", label: "Practice" },
     { href: "/sc1001/code", label: "Coding" },
     { href: "/sc1001/mock", label: "Mock test" },
+  ],
+  "/sc1002": [
+    { href: "/sc1002/learn", label: "Learn" },
+    { href: "/sc1002/test", label: "Test" },
   ],
   "/sc1005": [
     { href: "/sc1005/learn", label: "Learn" },
@@ -62,12 +68,25 @@ export function Nav() {
   const path = usePathname();
   const course = Object.keys(SUBTABS).find((c) => path.startsWith(c));
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const tabs = useRef<HTMLElement>(null);
+
+  // The sub-tabs sit after every course, so on narrower screens bring the current one into view.
+  useEffect(() => {
+    const nav = tabs.current;
+    const tab = nav?.querySelector<HTMLElement>(".tab.sub.active") ?? nav?.querySelector<HTMLElement>(".tab.active");
+    if (nav && tab) nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [path]);
+
   return (
     <header className="topbar">
       <div className="topbar-inner">
         {course === "/sc1001" ? (
           <Link href="/sc1001" className="brand">
             SC1001<span>·</span>Python <small className="muted">Prep</small>
+          </Link>
+        ) : course === "/sc1002" ? (
+          <Link href="/sc1002" className="brand">
+            SC1002<span>·</span>AI Foundation <small className="muted">Prep</small>
           </Link>
         ) : course === "/sc1005" ? (
           <Link href="/sc1005" className="brand">
@@ -98,7 +117,7 @@ export function Nav() {
             NTU<span>·</span>Prep
           </Link>
         )}
-        <nav className="tabs">
+        <nav className="tabs" ref={tabs}>
           {TABS.map((t) => (
             <Link key={t.href} href={t.href} className={`tab ${isActive(t.href) ? "active" : ""}`}>
               {t.label}

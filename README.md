@@ -47,6 +47,20 @@ npm run check:sc1001 -- strings # only topics/problems matching "strings"
 - `src/lib/sc1001/harness.ts`: the Python runner shared by the browser worker (`public/sc1001/py-worker.js`) and the check script
 - `src/lib/sc1001/ai-server.ts` + `src/app/api/sc1001/ai/route.ts`: Gemini hints, optional open-answer marking and code review. The browser sends only question/problem ids and the student's answer or code; the server builds the prompts. Set `GEMINI_API_KEY` (free from https://aistudio.google.com/apikey) in `.env.local` locally or in Vercel's Environment Variables — see `.env.example`. Test-case marks never depend on AI.
 
+# SC1002 AI Foundation (`/sc1002`)
+
+Written on 26 December 2026, before the course began. No syllabus, slides or past papers were public, so the topics follow the published course description and the detail comes from cited public sources (`src/lib/sc1002/sources.ts`). Check it against the lecture notes once teaching starts on 11 January 2027.
+
+- **Learn** (`/sc1002/learn`): 8 topics with Python cells you can edit and run in the page. Exercise cells check the printed output. Edited code is saved in the browser only.
+- **Test** (`/sc1002/test`): a concept quiz (`?mode=quiz`), coding questions with hidden tests (`?mode=code`) and flashcards (`?mode=cards`). `&topic=<id>` preselects a topic. The coding questions use the SC1001 workspace.
+
+```bash
+npm run check:sc1002             # run every cell, exercise solution, printed answer and reference solution with Pyodide
+npm run check:sc1002 -- --print  # also show what each demo cell prints
+```
+
+Content is in `src/data/sc1002/topics/*.ts` and `src/data/sc1002/problems.ts`. Question ids come from their position in the file, so add new ones at the end to keep saved progress correct.
+
 # SC1005 Digital Logic (`/sc1005`)
 
 13 chapters: introduction, number systems & codes, logic gates & Boolean algebra, digital arithmetic, K-maps, digital ICs/PLAs/floating point (Part 1), then combinational building blocks, Verilog for combinational circuits, sequential circuits, sequential Verilog, FSMs, FSMs in Verilog and a Verilog recap (Part 2).

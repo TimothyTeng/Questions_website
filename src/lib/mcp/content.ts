@@ -1,4 +1,4 @@
-// One normalized view over the six course banks, for the study MCP (lookups + vetting) and for
+// One normalized view over the seven course banks, for the study MCP (lookups + vetting) and for
 // scripts/rag-ingest.ts (notes chunks). Pure data: no React, no browser APIs.
 
 import { getBank as getLaBank } from "@/lib/bank";
@@ -9,6 +9,10 @@ import type { Question as LaQuestion } from "@/lib/types";
 import { getProblems as getScProblems, getScBank } from "@/lib/sc1001/bank";
 import { SC_TOPICS } from "@/lib/sc1001/topics";
 import type { CodingProblem, ScQuestion } from "@/lib/sc1001/types";
+
+import { ALL_CARDS as AI_CARDS, ALL_QUESTIONS as AI_QUESTIONS, DATA as AI_DATA, PROBLEMS as AI_PROBLEMS } from "@/data/sc1002";
+import { SOURCES as AI_SOURCES } from "@/lib/sc1002/sources";
+import { TOPICS as AI_TOPICS } from "@/lib/sc1002/topics";
 
 import { getBank as getDlBank } from "@/lib/sc1005/bank";
 import { LESSONS as DL_LESSONS } from "@/data/sc1005/lessons";
@@ -30,6 +34,7 @@ import type { Figure as EFigure } from "@/lib/he1004/types";
 export const COURSES = {
   sc1004: "SC1004 Linear Algebra",
   sc1001: "SC1001 Introduction to Computational Thinking (Python)",
+  sc1002: "SC1002 AI Foundation",
   sc1005: "SC1005 Digital Logic",
   hp1000: "HP1000 Introduction to Psychology",
   he1002: "HE1002 Macroeconomics",
@@ -151,13 +156,17 @@ function scItems(): Item[] {
     if (q.kind === "short") return { ...base, kind: "short", prompt: stem, answer: q.accept.join("  OR  "), solution: plain(q.solution), marks: 1 };
     return { ...base, kind: "open", prompt: stem, answer: plain(q.modelAnswer), solution: `${plain(q.modelAnswer)}\n\n${plain(q.solution)}`, rubric: q.rubric, marks: sumMarks(q.rubric) };
   });
-  const ps = getScProblems().map(
-    (p: CodingProblem): Item => ({
-      course: "sc1001",
+  const ps = getScProblems().map((p) => pythonProblem("sc1001", p, p.topics[0], p.topics.map((t) => name.get(t) ?? t).join(", ")));
+  return [...qs, ...ps];
+}
+
+function pythonProblem(course: Course, p: Omit<CodingProblem, "topics">, topic: string, topicName: string): Item {
+  return {
+      course,
       id: `code:${p.slug}`,
       kind: "code-python",
-      topic: p.topics[0],
-      topicName: p.topics.map((t) => name.get(t) ?? t).join(", "),
+      topic,
+      topicName,
       subtopic: p.title,
       prompt: `${p.title}\n\n${plain(p.statement)}\n\nInput: ${plain(p.inputFormat)}\nOutput: ${plain(p.outputFormat)}\nConstraints: ${plain(p.constraints)}\n\n${p.samples
         .map((s, i) => `Sample ${i + 1}\ninput:\n${s.input}\noutput:\n${s.output}${s.explanation ? `\n${plain(s.explanation)}` : ""}`)
@@ -166,9 +175,21 @@ function scItems(): Item[] {
       solution: `Reference solution:${codeBlock(p.reference, "python")}`,
       marks: p.tests.length,
       raw: p,
-    }),
-  );
-  return [...qs, ...ps];
+  };
+}
+
+/** SC1002 facts come from public sources (the course had no notes yet), so items cite their topic's list. */
+function aiItems(): Item[] {
+  const name = new Map(AI_TOPICS.map((t) => [t.id as string, t.name]));
+  const qs = AI_QUESTIONS.map((q): Item => {
+    const base = { course: "sc1002" as const, id: q.id, topic: q.topic, topicName: name.get(q.topic) ?? q.topic, subtopic: q.sub, marks: 1, solution: plain(q.explain), raw: q };
+    const stem = `${plain(q.prompt)}${codeBlock(q.code, "python")}`;
+    if (q.kind === "mcq") return { ...base, kind: "mcq", prompt: `${stem}\n${lettered(q.options)}`, options: q.options, answer: `(${letter(q.answer)}) ${plain(q.options[q.answer])}` };
+    // `verify` makes the shared short-answer grader compare printed output exactly.
+    return { ...base, kind: "short", prompt: stem, answer: q.accept.join("  OR  "), raw: { ...q, kind: "short", verify: true } };
+  });
+  const cards = AI_CARDS.map((c): Item => ({ course: "sc1002", id: c.id, kind: "card", topic: c.topic, topicName: name.get(c.topic) ?? c.topic, prompt: plain(c.front), answer: plain(c.back), solution: plain(c.why), marks: 1, raw: c }));
+  return [...qs, ...cards, ...AI_PROBLEMS.map((p) => pythonProblem("sc1002", p, p.topic, name.get(p.topic) ?? p.topic))];
 }
 
 function dlItems(): Item[] {
@@ -292,6 +313,7 @@ function heItems(course: "he1002" | "he1004"): Item[] {
 const BUILDERS: Record<Course, () => Item[]> = {
   sc1004: laItems,
   sc1001: scItems,
+  sc1002: aiItems,
   sc1005: dlItems,
   hp1000: hpItems,
   he1002: () => heItems("he1002"),
@@ -401,7 +423,7 @@ function lessonChunks(): Chunk[] {
   for (const l of DL_LESSONS) fromLesson("sc1005", l.topic, dlName.get(l.topic) ?? l.topic, l);
 
   // HP1000 / HE1002 / HE1004 content pages: titled sections of points, tables, formulas, worked problems.
-  type HSec = { title: string; intro?: string; points: { term?: string; text: string; eg?: string }[]; table?: string[][]; formulas?: { name: string; expr?: string; tex?: string; note?: string }[]; worked?: { problem: string; solution: string; source?: string }[]; diagrams?: Graph[]; figures?: EFigure[] };
+  type HSec = { cells?: { title: string; intro: string; code: string }[]; sources?: (keyof typeof AI_SOURCES)[]; title: string; intro?: string; points: { term?: string; text: string; eg?: string }[]; table?: string[][]; formulas?: { name: string; expr?: string; tex?: string; note?: string }[]; worked?: { problem: string; solution: string; source?: string }[]; diagrams?: Graph[]; figures?: EFigure[] };
   const fromSections = (course: Course, data: { id: string; sections: HSec[] }[], topics: { id: string; name: string }[]) => {
     const name = new Map(topics.map((t) => [t.id, t.name]));
     for (const d of data)
@@ -410,6 +432,7 @@ function lessonChunks(): Chunk[] {
           plain(s.intro),
           s.points.map((p) => `- ${p.term ? `${plain(p.term)}: ` : ""}${plain(p.text)}${p.eg ? ` (e.g. ${plain(p.eg)})` : ""}`).join("\n"),
           s.table?.length ? table(s.table) : "",
+          s.cells?.length ? s.cells.map((c) => `${c.title}: ${plain(c.intro)}${codeBlock(c.code, "python")}`).join("\n\n") : "",
           s.formulas?.length ? `Formulas:\n${s.formulas.map((f) => `- ${f.name}: $${f.expr ?? f.tex}$${f.note ? ` — ${plain(f.note)}` : ""}`).join("\n")}` : "",
           s.diagrams?.length ? s.diagrams.map(graph).join("\n") : "",
           s.figures?.length ? s.figures.map(eFigure).join("\n") : "",
@@ -417,9 +440,10 @@ function lessonChunks(): Chunk[] {
         ]
           .filter(Boolean)
           .join("\n\n");
-        pushSplit(out, { course, sourceKind: "lesson", sourceRef: `lesson:${d.id}#${i + 1}`, title: `${COURSES[course]} › ${name.get(d.id) ?? d.id} › ${plain(s.title)}`, content: body });
+        pushSplit(out, { course, sourceKind: "lesson", sourceRef: `lesson:${d.id}#${i + 1}`, title: `${COURSES[course]} › ${name.get(d.id) ?? d.id} › ${plain(s.title)}`, citation: s.sources?.map((x) => AI_SOURCES[x].title).join("; "), content: body });
       });
   };
+  fromSections("sc1002", AI_DATA as unknown as { id: string; sections: HSec[] }[], AI_TOPICS);
   fromSections("hp1000", HP_DATA as unknown as { id: string; sections: HSec[] }[], HP_TOPICS);
   fromSections("he1002", M_DATA as unknown as { id: string; sections: HSec[] }[], M_TOPICS);
   fromSections("he1004", E_DATA as unknown as { id: string; sections: HSec[] }[], E_TOPICS);

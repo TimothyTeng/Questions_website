@@ -32,13 +32,16 @@ type Console =
   | { kind: "submit"; cases: CaseResult[]; passed: number };
 
 export function CodingWorkspace({
+  course = "sc1001",
   problem: p,
   mode = "practice",
   code: controlledCode,
   onCodeChange,
   onSubmitted,
 }: {
-  problem: CodingProblem;
+  /** Other courses reuse this editor and keep their own scores through onSubmitted. */
+  course?: "sc1001" | "sc1002";
+  problem: Omit<CodingProblem, "topics">;
   /** "mock": no AI review / reference solution / hidden-case reveal, code owned by the caller. */
   mode?: "practice" | "mock";
   code?: string;
@@ -79,10 +82,10 @@ export function CodingWorkspace({
   const busy = out.kind === "running";
   const practice = mode === "practice";
   const runSummary = out.kind === "run" || out.kind === "submit" ? lastRunText(out) : null;
-  useViewContext(practice ? { mode: "code", slug: p.slug, attemptId: `sc1001-code-${p.slug}` } : null);
+  useViewContext(practice ? { mode: "code", slug: p.slug, attemptId: `${course}-code-${p.slug}` } : null);
   useAttemptSync(
     practice
-      ? codeReport("sc1001", p.slug, p.title, code, p.starter, runSummary ? { summary: runSummary, ...(out.kind === "submit" ? { passed: out.passed, total: out.cases.length } : {}) } : null)
+      ? codeReport(course, p.slug, p.title, code, p.starter, runSummary ? { summary: runSummary, ...(out.kind === "submit" ? { passed: out.passed, total: out.cases.length } : {}) } : null)
       : null,
   );
 
@@ -118,7 +121,7 @@ export function CodingWorkspace({
     const results = await runCases(p.tests, "Running test case");
     const passed = results.filter((c) => c.verdict === "AC").length;
     setOut({ kind: "submit", cases: results, passed });
-    recordSubmission(p.slug, passed, p.tests.length);
+    if (course === "sc1001") recordSubmission(p.slug, passed, p.tests.length);
     onSubmitted?.(passed, p.tests.length);
   };
 
@@ -194,7 +197,7 @@ export function CodingWorkspace({
           </div>
         ))}
         <p className="small muted">
-          Read input with <code>input()</code> or <code>sys.stdin</code> and print only the answer. Don’t print prompts like <code>input(&quot;Enter n: &quot;)</code> — they become part of your output, as on HackerEarth.
+          Read input with <code>input()</code> or <code>sys.stdin</code> and print only the answer. Don’t print prompts like <code>input(&quot;Enter n: &quot;)</code> — they become part of your output{course === "sc1001" ? ", as on HackerEarth" : ""}.
           {p.leetcode && mode === "practice" && (
             <>
               {" "}

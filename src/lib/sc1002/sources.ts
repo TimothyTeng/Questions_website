@@ -1,0 +1,27 @@
+// Every public source used for SC1002. Checked on 26 Dec 2026.
+export const SOURCES = {
+  ntumods: { title: "NTUMods: SC1002 AI Foundation (course description)", url: "https://ntumods.com/mods/SC1002" },
+  ntuAi: { title: "NTU CCDS: Learn With AI (AI-ON / AI-OFF, guiding principles)", url: "https://www.ntu.edu.sg/computing/discover-ccds/learn-with-ai" },
+  ntuNews: { title: "NTU CCDS news: Learning with AI (13 Mar 2026)", url: "https://www.ntu.edu.sg/computing/news-events/news/detail/learning-with-ai--strengthening-computing-education-in-an-ai-shaped-world" },
+  libguide: { title: "NTU Library: Guidelines for responsible AI use", url: "https://libguides.ntu.edu.sg/responsible-ai-use/guidelines" },
+  libdos: { title: "NTU Library: AI dos and don'ts", url: "https://libguides.ntu.edu.sg/responsible-ai-use/dos-donts" },
+  chatgpt: { title: "OpenAI: Introducing ChatGPT (30 Nov 2022)", url: "https://openai.com/index/chatgpt/" },
+  turing: { title: "Turing (1950), Computing Machinery and Intelligence", url: "https://en.wikipedia.org/wiki/Computing_Machinery_and_Intelligence" },
+  dartmouth: { title: "Dartmouth workshop (1956)", url: "https://en.wikipedia.org/wiki/Dartmouth_workshop" },
+  eliza: { title: "ELIZA (1966)", url: "https://en.wikipedia.org/wiki/ELIZA" },
+  deepblue: { title: "Deep Blue versus Garry Kasparov (1997)", url: "https://en.wikipedia.org/wiki/Deep_Blue_versus_Garry_Kasparov" },
+  alphago: { title: "AlphaGo versus Lee Sedol (2016)", url: "https://en.wikipedia.org/wiki/AlphaGo_versus_Lee_Sedol" },
+  backprop: { title: "Backpropagation (Rumelhart, Hinton & Williams, 1986)", url: "https://en.wikipedia.org/wiki/Backpropagation" },
+  alexnet: { title: "Krizhevsky et al. (2012), AlexNet", url: "https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks" },
+  resnet: { title: "He et al. (2015), Deep Residual Learning", url: "https://arxiv.org/abs/1512.03385" },
+  vit: { title: "Dosovitskiy et al. (2020), Vision Transformer", url: "https://arxiv.org/abs/2010.11929" },
+  word2vec: { title: "Mikolov et al. (2013), Word representations in vector space", url: "https://arxiv.org/abs/1301.3781" },
+  attention: { title: "Vaswani et al. (2017), Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" },
+  bert: { title: "Devlin et al. (2018), BERT", url: "https://arxiv.org/abs/1810.04805" },
+  gpt3: { title: "Brown et al. (2020), GPT-3: Few-Shot Learners", url: "https://arxiv.org/abs/2005.14165" },
+  rag: { title: "Lewis et al. (2020), Retrieval-Augmented Generation", url: "https://arxiv.org/abs/2005.11401" },
+  react: { title: "Yao et al. (2022), ReAct", url: "https://arxiv.org/abs/2210.03629" },
+  agents: { title: "Anthropic (2024), Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents" },
+  shades: { title: "Buolamwini & Gebru (2018), Gender Shades", url: "https://proceedings.mlr.press/v81/buolamwini18a.html" },
+} as const;
+export type SourceId = keyof typeof SOURCES;

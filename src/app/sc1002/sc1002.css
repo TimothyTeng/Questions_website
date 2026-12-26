@@ -1,0 +1,116 @@
+/* SC1002 section: lessons with runnable cells, quiz and flashcards. */
+
+.ai1002 .point {
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+.ai1002 .point:first-of-type {
+  border-top: 0;
+}
+.ai1002 .eg {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.ai1002 .table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.ai1002 table.notes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.ai1002 table.notes-table th,
+.ai1002 table.notes-table td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.ai1002 table.notes-table th {
+  background: var(--surface-2);
+}
+.ai1002 .sources {
+  margin: 14px 0 0;
+}
+.ai1002 section.card {
+  scroll-margin-top: 72px;
+}
+
+/* ---- runnable cells ---- */
+.ai1002 .cell {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 18px 0 6px;
+  overflow: hidden;
+  scroll-margin-top: 72px;
+}
+.ai1002 .cell-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+}
+.ai1002 .cell.exercise .cell-head {
+  background: var(--accent-soft);
+}
+.ai1002 .cell-intro {
+  padding: 10px 14px;
+}
+.ai1002 .cell-editor {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ai1002 .cell-actions,
+.ai1002 .cell-out,
+.ai1002 .cell-try {
+  padding: 10px 14px;
+}
+.ai1002 .cell-out {
+  padding-top: 0;
+}
+.ai1002 .cell-out pre.code {
+  max-height: 340px;
+  overflow: auto;
+}
+.ai1002 .cell-note {
+  margin: 0 14px 12px;
+}
+.ai1002 .cell-try {
+  border-top: 1px dashed var(--border);
+}
+.ai1002 .cell-try ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+@media (max-width: 640px) {
+  .ai1002 .cell-key {
+    display: none;
+  }
+}
+
+/* ---- flashcards ---- */
+.ai1002 .fc {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai1002 .fc-front {
+  font-size: 1.12rem;
+}
+.ai1002 .fc-back {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.ai1002 .fc-reveal {
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+.ai1002 input.answer-input {
+  font-family: inherit;
+  font-size: 1rem;
+}

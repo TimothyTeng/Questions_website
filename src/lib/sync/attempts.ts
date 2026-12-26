@@ -139,7 +139,7 @@ export function sessionReport(o: {
 
 /** Report for a coding problem's working draft (one row per problem, updated as you edit and run). */
 export function codeReport(
-  course: "sc1001" | "sc1005",
+  course: "sc1001" | "sc1002" | "sc1005",
   slug: string,
   title: string,
   code: string,

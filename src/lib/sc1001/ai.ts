@@ -6,6 +6,9 @@
 
 import type { CodingProblem, OpenQ, ScQuestion } from "./types";
 
+/** Only the slug is sent, so any course's Python problem works. */
+type ProblemRef = Pick<CodingProblem, "slug">;
+
 export const DEFAULT_MODEL = "gemini-flash-latest";
 
 export interface AiConfig {
@@ -30,7 +33,7 @@ export const questionHint = async (cfg: AiConfig, q: ScQuestion, attempt: string
   (await post<{ hint: string }>("questionHint", cfg, { questionId: q.id, attempt, previous })).hint;
 
 /** A hint based on the student's current code for a coding problem. */
-export const codeHint = async (cfg: AiConfig, p: CodingProblem, code: string, lastRun: string | null, stuck: string) =>
+export const codeHint = async (cfg: AiConfig, p: ProblemRef, code: string, lastRun: string | null, stuck: string) =>
   (await post<{ hint: string }>("codeHint", cfg, { slug: p.slug, code, lastRun, stuck })).hint;
 
 export interface OpenGrade {
@@ -47,5 +50,5 @@ export interface CodeReview {
   hint: string;
 }
 
-export const reviewCode = (cfg: AiConfig, p: CodingProblem, code: string, passed: number, _total: number, firstFail: string | null) =>
+export const reviewCode = (cfg: AiConfig, p: ProblemRef, code: string, passed: number, _total: number, firstFail: string | null) =>
   post<CodeReview>("reviewCode", cfg, { slug: p.slug, code, passed, firstFail });
