@@ -30,6 +30,13 @@ const COURSES = [
     color: "var(--t-eig)",
   },
   {
+    href: "/sc1008",
+    code: "SC1008",
+    title: "C and C++ Programming",
+    blurb: "12 topics from printf to polymorphism, taught in small steps where you write code and have it checked in the browser, plus concept quizzes, coding questions with NTU's own samples, and flashcards.",
+    color: "var(--t-mat)",
+  },
+  {
     href: "/hp1000",
     code: "HP1000",
     title: "Introduction to Psychology",
