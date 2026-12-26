@@ -16,6 +16,13 @@ const COURSES = [
     color: "var(--t-ls)",
   },
   {
+    href: "/sc1002",
+    code: "SC1002",
+    title: "AI Foundation",
+    blurb: "8 topics from the ChatGPT moment to AI agents and ethics, taught with Python cells you edit and run in the page, plus quizzes, flashcards and coding questions.",
+    color: "var(--t-mat)",
+  },
+  {
     href: "/sc1005",
     code: "SC1005",
     title: "Digital Logic",

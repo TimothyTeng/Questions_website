@@ -57,7 +57,7 @@ function registerPython(monaco: Monaco) {
   });
 }
 
-export function CodeEditor({ value, onChange, dark, fontSize }: { value: string; onChange: (v: string) => void; dark: boolean; fontSize: number }) {
+export function CodeEditor({ value, onChange, dark, fontSize, inline = false }: { value: string; onChange: (v: string) => void; dark: boolean; fontSize: number; /** Sits in a scrolling page: let the mouse wheel scroll the page. */ inline?: boolean }) {
   return (
     <Editor
       height="100%"
@@ -79,6 +79,7 @@ export function CodeEditor({ value, onChange, dark, fontSize }: { value: string;
         quickSuggestions: { other: true, comments: false, strings: false },
         renderLineHighlight: "line",
         padding: { top: 8 },
+        ...(inline ? { scrollbar: { alwaysConsumeMouseWheel: false, vertical: "hidden" as const }, overviewRulerLanes: 0, folding: false, lineNumbersMinChars: 3 } : {}),
       }}
     />
   );

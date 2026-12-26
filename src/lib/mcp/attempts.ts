@@ -44,7 +44,7 @@ export function onScreenIds(v: CurrentView): string[] {
   add(c.cardId);
   if (typeof c.itemId === "string") add(c.kind === "p" ? `code:${c.itemId}` : c.itemId);
   if (typeof c.slug === "string") add(`code:${c.slug}`);
-  const m = /^\/(sc1001|sc1005)\/code\/([\w-]+)/.exec(v.path);
+  const m = /^\/(sc1001|sc1005|sc1002\/test)\/code\/([\w-]+)/.exec(v.path);
   if (m) add(`code:${m[2]}`);
   return [...ids];
 }

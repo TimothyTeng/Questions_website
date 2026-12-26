@@ -3,6 +3,10 @@ export const SYNCED_STORES = [
   "la-ca2-progress-v1", // SC1004 questions
   "sc1001-progress-v1",
   "sc1005-progress-v1",
+  "sc1002-progress-v1",
+  "sc1002-cards-v1",
+  "sc1002-cells-v1",
+  "sc1002-code-v1",
   "hp1000-progress-v1",
   "hp1000-cards-v1",
   "he1002-quiz-v1",

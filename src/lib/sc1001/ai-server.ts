@@ -2,8 +2,12 @@
 // The Gemini key comes from the GEMINI_API_KEY environment variable and never reaches the browser.
 // Prompts are built here from question/problem ids, so the route can't be used as a general chatbot.
 
+import { PROBLEMS as SC1002_PROBLEMS } from "@/data/sc1002/problems";
 import { getScBank, problemBySlug } from "./bank";
 import type { CodingProblem, OpenQ, ScQuestion } from "./types";
+
+/** SC1001 and SC1002 coding problems share the hint and review features (slugs are unique across both). */
+type PyProblem = Omit<CodingProblem, "topics">;
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta";
 /** Google's alias for its current Flash model, available on the free tier. */
@@ -130,8 +134,8 @@ function question(id: unknown): ScQuestion {
   if (!q) throw new AiError("Unknown question.", 400);
   return q;
 }
-function problem(slug: unknown): CodingProblem {
-  const p = typeof slug === "string" ? problemBySlug(slug) : undefined;
+function problem(slug: unknown): PyProblem {
+  const p = typeof slug === "string" ? (problemBySlug(slug) ?? SC1002_PROBLEMS.find((x) => x.slug === slug)) : undefined;
   if (!p) throw new AiError("Unknown problem.", 400);
   return p;
 }
@@ -144,7 +148,7 @@ const COURSE = "NTU SC1001 (Introduction to Computational Thinking and Programmi
 const questionText = (q: ScQuestion) =>
   `${q.prompt}${q.code ? `\n\nCODE:\n${q.code}` : ""}${q.kind === "mcq" ? `\n\nOPTIONS:\n${q.options.map((o, i) => `${"ABCD"[i]}) ${o}`).join("\n")}` : ""}`;
 
-const problemText = (p: CodingProblem) =>
+const problemText = (p: PyProblem) =>
   `PROBLEM: ${p.title}\n${p.statement}\nINPUT: ${p.inputFormat}\nOUTPUT: ${p.outputFormat}\nCONSTRAINTS: ${p.constraints}\nSAMPLE INPUT:\n${p.samples[0]?.input ?? ""}\nSAMPLE OUTPUT:\n${p.samples[0]?.output ?? ""}`;
 
 export async function questionHint(body: Record<string, unknown>): Promise<{ hint: string }> {
