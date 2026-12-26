@@ -9,6 +9,8 @@ export const SYNCED_STORES = [
   "he1002-cards-v1",
   "he1004-quiz-v1",
   "he1004-cards-v1",
+  "sc1008-progress-v1",
+  "sc1008-cards-v1",
 ] as const;
 export type SyncedStore = (typeof SYNCED_STORES)[number];
 

@@ -1,0 +1,199 @@
+/* SC1008 section: runnable code pads, step-by-step lessons, quiz and flashcards.
+   Code blocks, verdict pills and problem tables come from sc1001.css (imported by the layout). */
+
+.sc8 .pad {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  margin: 10px 0;
+}
+.sc8 .pad-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+.sc8 .pad-editor {
+  min-height: 170px;
+}
+.sc8 .pad-console {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+}
+.sc8 .pad-console > * + * {
+  margin-top: 10px;
+}
+.sc8 .pad-console > :empty {
+  display: none;
+}
+.sc8 .pad-console pre.code {
+  max-height: 260px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sc8 .pad-stdin {
+  display: block;
+}
+.sc8 .pad-help pre.code {
+  max-height: none;
+  white-space: pre;
+}
+.sc8 .pad.fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.sc8 .pad.fill .pad-editor {
+  flex: 1 1 58%;
+  min-height: 0;
+}
+.sc8 .pad.fill .pad-console {
+  flex: 1 1 42%;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sc8 .callout.pass {
+  background: var(--good-soft);
+  color: var(--good);
+  font-weight: 600;
+}
+.sc8 .listing {
+  position: relative;
+}
+.sc8 .listing pre.code {
+  padding-top: 44px;
+}
+.sc8 .listing .btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* ---- lessons ---- */
+.sc8 .step-link {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.sc8 .step-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sc8 .step-link.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sc8 .step-link .mark {
+  flex: none;
+  width: 18px;
+}
+.sc8 .step-link.done .mark {
+  color: var(--good);
+}
+.sc8 .task {
+  border-left: 4px solid var(--accent);
+  padding-left: 16px;
+  margin-top: 24px;
+}
+.sc8 .know {
+  margin: 0;
+  padding-left: 18px;
+}
+.sc8 .split-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ---- coding question: statement left, editor right ---- */
+.sc8 .ide .ide-right {
+  border-left: 1px solid var(--border);
+}
+.sc8 .ide {
+  grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+  height: calc(100vh - 56px - 45px); /* top bar and course tabs */
+}
+
+/* ---- flashcards ---- */
+.sc8 .fc {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sc8 .fc .front {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.sc8 .fc .back {
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+}
+.sc8 .kbd {
+  font-family: var(--font-geist-mono), Consolas, monospace;
+  font-size: 0.78rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 5px;
+  opacity: 0.75;
+}
+
+@media (max-width: 860px) {
+  .sc8 .ide {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .sc8 .pad.fill {
+    height: auto;
+  }
+  .sc8 .pad.fill .pad-editor {
+    flex: none;
+    height: 60vh;
+  }
+}
+.sc8 .ans-code {
+  font-family: var(--font-geist-mono), Consolas, monospace;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+/* ---- course tabs ---- */
+.sc8 .course-tabs {
+  display: flex;
+  gap: 4px;
+  height: 45px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sc8 .course-tabs a {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.sc8 .course-tabs a:hover {
+  color: var(--text);
+}
+.sc8 .course-tabs a.on {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}

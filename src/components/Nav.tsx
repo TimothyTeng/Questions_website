@@ -9,6 +9,7 @@ const TABS = [
   { href: "/sc1004", label: "Linear Algebra" },
   { href: "/sc1001", label: "SC1001" },
   { href: "/sc1005", label: "SC1005" },
+  { href: "/sc1008", label: "SC1008" },
   { href: "/hp1000", label: "HP1000" },
   { href: "/he1002", label: "HE1002" },
   { href: "/he1004", label: "HE1004S" },
@@ -32,6 +33,7 @@ const SUBTABS: Record<string, { href: string; label: string }[]> = {
     { href: "/sc1005/practice", label: "Practice" },
     { href: "/sc1005/code", label: "Verilog coding" },
   ],
+  "/sc1008": [], // shows its tabs in the page, see CourseTabs
   "/hp1000": [
     { href: "/hp1000/learn", label: "Learn" },
     { href: "/hp1000/flashcards", label: "Flashcards" },
@@ -73,6 +75,10 @@ export function Nav() {
           <Link href="/sc1005" className="brand">
             SC1005<span>·</span>Digital Logic <small className="muted">Prep</small>
           </Link>
+        ) : course === "/sc1008" ? (
+          <Link href="/sc1008" className="brand">
+            SC1008<span>·</span>C &amp; C++ <small className="muted">Prep</small>
+          </Link>
         ) : course === "/hp1000" ? (
           <Link href="/hp1000" className="brand">
             HP1000<span>·</span>Psychology <small className="muted">Prep</small>
@@ -104,7 +110,7 @@ export function Nav() {
               {t.label}
             </Link>
           ))}
-          {course && <span className="tab-sep" aria-hidden />}
+          {course && SUBTABS[course].length > 0 && <span className="tab-sep" aria-hidden />}
           {course &&
             SUBTABS[course].map((t) => (
               <Link key={t.href} href={t.href} className={`tab sub ${isActive(t.href) ? "active" : ""}`}>

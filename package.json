@@ -14,6 +14,7 @@
     "check:hp1000": "tsx --tsconfig tsconfig.json scripts/check-hp1000.ts",
     "check:he1002": "tsx --tsconfig tsconfig.json scripts/check-he1002.ts",
     "check:he1004": "tsx --tsconfig tsconfig.json scripts/check-he1004.ts",
+    "check:sc1008": "tsx --tsconfig tsconfig.json scripts/check-sc1008.ts",
     "rag:ingest": "tsx --tsconfig tsconfig.json --conditions=react-server --env-file=.env.local scripts/rag-ingest.ts",
     "check:mcp": "tsx --tsconfig tsconfig.json --conditions=react-server --env-file=.env.local scripts/check-mcp.ts"
   },
@@ -37,6 +38,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@yowasp/clang": "22.0.0-git20695-13",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "pyodide": "^314.0.7",

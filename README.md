@@ -66,3 +66,16 @@ npm run check:sc1005 -- kmaps   # only chapters whose id contains "kmaps"
 - `src/components/sc1005/figures/*`: SVG renderers for circuits (auto-laid-out from a netlist), K-maps, timing diagrams and state diagrams
 - `src/components/sc1005/viz/kit.tsx` + `viz/topics/<chapter>.tsx`: interactive Learn figures
 - `src/data/sc1005/lessons/*.ts`, `src/data/sc1005/questions/*.ts`: chapter content
+
+# SC1008 C and C++ Programming (`/sc1008`)
+
+- **Learn** (`/sc1008/learn`): 12 topics in small steps. Most steps have a program to run and a task that is checked against tests.
+- **Test** (`/sc1008/test`): concept quiz, coding questions and flashcards.
+- C and C++ are compiled in the browser by Clang (WebAssembly, about 20 MB from jsDelivr on first use, then cached). Code runs in a worker that is stopped after 3 seconds.
+- Scope comes from NTU's *SC1008 Freshmen Exemption Test Information* (December 2025). The explanations and most questions are not from lecture notes.
+
+## Where things live
+
+- `src/data/sc1008/`: content, one file per topic. In multiple-choice questions the quiz shuffles the options.
+- `src/lib/sc1008/`: types, topic list, progress store, compiler and runner. `public/sc1008/cc-worker.js` loads Clang.
+- `npm run check:sc1008` compiles and runs every program in the content and compares it with the stated answer. Add a topic id to check only that topic.
